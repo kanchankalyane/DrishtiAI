@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="open_drishti"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="Open Drishti AI"
+        android:shortcutLongLabel="Open Drishti AI">
+
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.drishti_ai"
+            android:targetClass="com.example.drishti_ai.MainActivity" />
+    </shortcut>
+
+</shortcuts>

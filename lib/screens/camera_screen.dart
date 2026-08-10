@@ -3,9 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
-
 
 class CameraScreen extends StatefulWidget {
   const CameraScreen({super.key});
@@ -17,6 +15,7 @@ class CameraScreen extends StatefulWidget {
 class _CameraScreenState extends State<CameraScreen> {
   final ImagePicker _picker = ImagePicker();
   final SpeechService _speech = SpeechService();
+
   String detectedText = "No text detected.";
 
   Future<void> _captureAndRead() async {
@@ -26,7 +25,9 @@ class _CameraScreenState extends State<CameraScreen> {
     if (image == null) return;
 
     final inputImage = InputImage.fromFile(File(image.path));
+
     final textRecognizer = TextRecognizer();
+
     final RecognizedText recognizedText =
     await textRecognizer.processImage(inputImage);
 
@@ -38,7 +39,7 @@ class _CameraScreenState extends State<CameraScreen> {
 
     await _speech.speak(detectedText);
 
-    textRecognizer.close();
+    await textRecognizer.close();
   }
 
   @override
@@ -71,5 +72,3 @@ class _CameraScreenState extends State<CameraScreen> {
     );
   }
 }
-
-

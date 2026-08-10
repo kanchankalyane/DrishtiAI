@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1081774888137",
+    "project_id": "drishtiai-182f0",
+    "storage_bucket": "drishtiai-182f0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1081774888137:android:3d2dd723d212147bfee918",
+        "android_client_info": {
+          "package_name": "com.example.drishti_ai"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCdxreKfhxSurGzqLmcN9XXysDUs9OSZc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

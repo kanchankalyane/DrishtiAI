@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'voice_screen.dart';
 import 'camera_screen.dart';
 import 'vision_assist_screen.dart';
+import 'emergency_screen.dart';
+import 'navigation_screen.dart';
+import '../utils/app_language.dart';
+import '../services/voice_command_service.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -20,29 +24,42 @@ class HomeScreen extends StatelessWidget {
           crossAxisSpacing: 20,
           mainAxisSpacing: 20,
           children: [
-
             _card(
               context,
               Icons.mic,
-              "Voice",
+              AppLanguage.getText("voice"),
               const VoiceAssistantScreen(),
             ),
 
             _card(
               context,
               Icons.camera_alt,
-              "Camera OCR",
+              AppLanguage.getText("camera"),
               const CameraScreen(),
             ),
 
             _card(
               context,
               Icons.visibility,
-              "Vision Assist",
+              AppLanguage.getText("vision"),
               const VisionAssistScreen(),
             ),
 
-          ],
+            _card(
+              context,
+              Icons.navigation,
+              AppLanguage.getText("navigation"),
+              const NavigationScreen(),
+            ),
+
+            _card(
+              context,
+              Icons.emergency,
+              AppLanguage.getText("emergency"),
+              const EmergencyScreen(),
+            ),
+
+        ],
         ),
       ),
     );
