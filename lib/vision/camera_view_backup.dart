@@ -204,7 +204,7 @@ class _CameraViewState extends State<CameraView> {
       ),
     ),
   );
-  );
+
 
   Widget _detectionViewModeToggle() => Positioned(
     bottom: 8,

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
@@ -17,8 +19,6 @@ import 'utils/app_language.dart';
 import 'screens/ai_chat_screen.dart';
 import 'screens/currency_screen.dart';
 import 'screens/torch_screen.dart';
-import 'dart:ui';
-
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -138,30 +138,171 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final FlutterTts flutterTts = FlutterTts();
 
+  final stt.SpeechToText speech = stt.SpeechToText();
+
+  bool isListening = false;
+  String recognizedText = "";
+
   @override
   void initState() {
     super.initState();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      welcomeVoice();
+      startVoiceAssistant();
     });
   }
 
-  Future<void> welcomeVoice() async {
+  Future<void> startVoiceAssistant() async {
     await flutterTts.setLanguage(AppLanguage.currentLanguage);
     await flutterTts.setSpeechRate(0.45);
+
+    // Make Flutter wait until TTS finishes speaking
+    await flutterTts.awaitSpeakCompletion(true);
 
     String text;
 
     if (AppLanguage.currentLanguage == "hi-IN") {
-      text = "दृष्टि ए आई में आपका स्वागत है";
+      text = "दृष्टि ए आई में आपका स्वागत है। मैं आपकी कैसे मदद कर सकती हूँ?";
     } else if (AppLanguage.currentLanguage == "mr-IN") {
-      text = "दृष्टी ए आय मध्ये आपले स्वागत आहे";
+      text = "दृष्टी ए आय मध्ये आपले स्वागत आहे। मी आपली कशी मदत करू शकते?";
     } else {
-      text = "Welcome to Drishti AI";
+      text = "Welcome to Drishti AI. How may I help you?";
     }
 
+    // Speak first
     await flutterTts.speak(text);
+
+    // Small pause after speaking
+    await Future.delayed(const Duration(milliseconds: 500));
+
+    // Then start listening
+    await startListening();
+  }
+  Future<void> startListening() async {
+    if (isListening) return;
+
+    bool available = await speech.initialize(
+      onStatus: (status) {
+        debugPrint("Speech status: $status");
+
+        if (status == "done" || status == "notListening") {
+          if (mounted) {
+            setState(() {
+              isListening = false;
+            });
+          }
+        }
+      },
+      onError: (error) {
+        debugPrint("Speech error: $error");
+
+        if (mounted) {
+          setState(() {
+            isListening = false;
+          });
+        }
+      },
+    );
+
+    if (!available) {
+      debugPrint("Speech recognition is not available.");
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        isListening = true;
+        recognizedText = "";
+      });
+    }
+
+    await speech.listen(
+      onResult: (result) {
+        if (mounted) {
+          setState(() {
+            recognizedText = result.recognizedWords;
+          });
+        }
+
+        debugPrint("Recognized: ${result.recognizedWords}");
+
+        if (result.finalResult) {
+          handleVoiceCommand(result.recognizedWords);
+        }
+      },
+      localeId: AppLanguage.currentLanguage,
+      listenFor: const Duration(seconds: 15),
+      pauseFor: const Duration(seconds: 3),
+    );
+  }
+  Future<void> handleVoiceCommand(String command) async {
+    final text = command.toLowerCase().trim();
+
+    await speech.stop();
+
+    if (mounted) {
+      setState(() {
+        isListening = false;
+      });
+    }
+
+    debugPrint("VOICE COMMAND: $text");
+
+    if (text.contains("navigation") ||
+        text.contains("navigate") ||
+        text.contains("नॅव्हिगेशन") ||
+        text.contains("नेविगेशन")) {
+
+      await flutterTts.speak(
+        "Opening navigation",
+      );
+
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const NavigationScreen(),
+        ),
+      );
+
+    } else if (text.contains("camera")) {
+
+      await flutterTts.speak(
+        "Opening camera",
+      );
+
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CameraScreen(),
+        ),
+      );
+
+    } else if (text.contains("emergency") ||
+        text.contains("sos")) {
+
+      await flutterTts.speak(
+        "Opening emergency assistance",
+      );
+
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const EmergencyScreen(),
+        ),
+      );
+
+    } else {
+
+      await flutterTts.speak(
+        "I heard you say $command. This voice command will be connected to the appropriate feature soon.",
+      );
+    }
   }
 
   String _getDynamicGreeting() {
